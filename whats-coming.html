@@ -16,8 +16,8 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid #333;color:#a5a5ad;
 li{padding:13px 16px;border:1px solid #333;border-radius:14px;background:#1c1c1f;margin:8px 0}li strong{display:block}li span{color:#c9c9cf}
 .send{margin-top:44px;padding:22px 20px;border:1px solid #333;border-radius:20px;background:#1c1c1f}.send h2{margin-top:0}.send p:last-child{margin-bottom:0}
 label{display:block;font-weight:600;margin:16px 0 6px}label small{font-weight:400;color:#a5a5ad;font-size:15px}
-textarea,input[type=text]{width:100%;font:inherit;color:inherit;background:#141416;border:1px solid #76767e;border-radius:12px;padding:12px 14px}textarea{min-height:120px;resize:vertical}
-textarea:focus,input:focus{outline:2px solid #f5a04b;outline-offset:1px;border-color:#f5a04b}button.btn{font:inherit;font-weight:600;border:0;cursor:pointer;margin:18px 0 8px}.hint{color:#a5a5ad;font-size:15px}
+textarea,input[type=text],input[type=email]{width:100%;font:inherit;color:inherit;background:#141416;border:1px solid #76767e;border-radius:12px;padding:12px 14px}textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid #f5a04b;outline-offset:1px;border-color:#f5a04b}button.btn{font:inherit;font-weight:600;border:0;cursor:pointer;margin:18px 0 8px}.trap{display:none!important}button:disabled{opacity:.6}#status{margin:12px 0 0;outline:0}.hint{color:#a5a5ad;font-size:15px}
 </style></head><body><main>
 <a class="back" href="index.html">‹ JT Keys</a>
 <h1>What's coming</h1>
@@ -54,21 +54,34 @@ textarea:focus,input:focus{outline:2px solid #f5a04b;outline-offset:1px;border-c
 </section>
 <div class="send" id="suggest">
 <h2>Send a suggestion</h2>
-<form id="idea-form">
+<form id="idea-form" action="https://formspree.io/f/xpprnbkd" method="POST">
+<input type="hidden" name="_subject" value="JT Keys suggestion">
+<input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label for="idea">What would you like JT Keys to do?</label>
-<textarea id="idea" required maxlength="1500"></textarea>
+<textarea id="idea" name="message" required maxlength="1500"></textarea>
 <label for="name">Your name <small>(optional)</small></label>
-<input type="text" id="name" autocomplete="name" maxlength="80">
+<input type="text" id="name" name="name" autocomplete="name" maxlength="80">
+<label for="email">Your email <small>(optional, if you'd like a reply)</small></label>
+<input type="email" id="email" name="email" autocomplete="email" maxlength="200">
 <button class="btn" type="submit">Send suggestion</button>
-<p class="hint">This opens your email app with everything filled in. If it doesn't open, write to <a href="mailto:jtappssupport@gmail.com?subject=JT%20Keys%20suggestion">jtappssupport@gmail.com</a>.</p>
+<p class="hint">Sent through Formspree. See the <a href="privacy.html#website">privacy policy</a>.</p>
 </form>
+<p id="status" role="status" tabindex="-1" hidden></p>
 </div>
 <script>
 document.getElementById('idea-form').addEventListener('submit',function(e){
   e.preventDefault();
-  var box=document.getElementById('idea'),idea=box.value.trim(),name=document.getElementById('name').value.trim();
-  if(!idea){box.value='';box.reportValidity();return}
-  location.href='mailto:jtappssupport@gmail.com?subject='+encodeURIComponent('JT Keys suggestion')+'&body='+encodeURIComponent((idea+(name?'\n\nFrom: '+name:'')).replace(/\r?\n/g,'\r\n'));
+  var f=this,box=document.getElementById('idea'),b=f.querySelector('button'),st=document.getElementById('status');
+  if(!box.value.trim()){box.value='';box.reportValidity();return}
+  var data=new FormData(f);if(!data.get('email').trim())data.delete('email');
+  b.disabled=true;b.textContent='Sending…';st.hidden=true;
+  fetch(f.action,{method:'POST',body:data,headers:{Accept:'application/json'}}).then(function(r){
+    if(!r.ok)throw 0;
+    f.hidden=true;st.textContent='Thank you! Your suggestion was sent.';
+  }).catch(function(){
+    st.innerHTML='That didn\'t send. Please try again, or write to <a href="mailto:jtappssupport@gmail.com?subject=JT%20Keys%20suggestion">jtappssupport@gmail.com</a>.';
+    b.disabled=false;b.textContent='Send suggestion';
+  }).then(function(){st.hidden=false;st.focus()});
 });
 </script>
 <footer><a href="index.html">JT Keys</a> · <a href="privacy.html">Privacy policy</a> · Made by <a href="/">JTApps</a></footer>
